@@ -1,0 +1,44 @@
+name: Mise à jour hebdomadaire
+on:
+  schedule:
+    - cron: "17 3 * * 1"   # chaque lundi à 03 h 17 UTC (04 h 17 à Paris en hiver, 10 h 17 en Thaïlande)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "weekly = 7 derniers jours ; full = 30 jours complets"
+        default: weekly
+permissions:
+  contents: write
+concurrency: radar
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Collecte (Apify)
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          RADAR_BUDGET_USD: ${{ vars.RADAR_BUDGET_USD || '2' }}
+          INDEED_LIMIT: ${{ vars.INDEED_LIMIT || '500' }}
+          HW_LIMIT: ${{ vars.HW_LIMIT || '200' }}
+        run: python3 scripts/collect.py /tmp/raw.json /tmp/hw.json "${{ github.event.inputs.mode || 'weekly' }}"
+      - name: Tri et analyse
+        run: |
+          python3 scripts/process.py /tmp/raw.json /tmp/hw.json /tmp/offers.json docs/offers.json data/history.json
+          mv /tmp/offers.json docs/offers.json
+      - name: Page et e-mail
+        env:
+          RADAR_URL: ${{ vars.RADAR_URL || 'https://www.formip.com/pages/opportunites-it' }}
+        run: |
+          python3 scripts/build.py docs/offers.json docs/
+          python3 scripts/email.py docs/offers.json data/history.json docs/email.html
+      - name: Publication
+        run: |
+          git config user.name "Radar des opportunités IT"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/history.json docs/
+          git commit -m "Édition du $(date +%d/%m/%Y)" || echo "Rien à publier"
+          git push

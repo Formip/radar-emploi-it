@@ -1,0 +1,154 @@
+<div class="app"><header class="top"><div class="wrap top-in">
+  <a class="brand" id="brand" href="#" target="_blank" rel="noopener">Formip<i>.</i></a>
+  <span class="brand-sub">Radar des opportunités IT</span>
+  <span class="grow"></span>
+  <button class="btn sm" id="open-sel" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Ma sélection <b id="sel-n">0</b></button>
+  <a class="btn sm accent" data-link="newsletter" href="#" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span class="lg">Recevoir chaque lundi</span><span class="sm-only">Chaque lundi</span></a>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <p class="kicker"><span class="live"></span><span>Édition du <span id="upd"></span>, mise à jour chaque lundi</span></p>
+  <h1>Les opportunités IT de France, <span class="hl">triées pour vous.</span></h1>
+  <div class="rule"></div>
+  <div class="hero-grid">
+    <div>
+      <p class="lead">Chaque semaine, nous lisons des milliers d'annonces, nous écartons le hors-sujet, les doublons et les annonces d'écoles, puis nous notons chaque opportunité. Il vous reste à choisir et à postuler.</p>
+      <div class="express">
+        <h2>Votre radar en dix secondes</h2>
+        <div class="express-row">
+          <div class="field"><label for="x-k">Je cherche en</label><select id="x-k"></select></div>
+          <div class="field"><label for="x-zone">Où</label><select id="x-zone"></select></div>
+        </div>
+        <div class="express-foot">
+          <label class="check" for="x-jr"><input type="checkbox" id="x-jr">Je débute dans le métier</label>
+          <span class="grow"></span>
+          <button class="btn primary" id="x-go" type="button">Voir mes opportunités<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><span class="num" id="k-total">0</span><span>opportunités actives, toutes publiées depuis moins de 30 jours</span></div>
+      <div class="kpi"><span class="num" id="k-new">0</span><span>publiées ces 7 derniers jours <em id="k-delta"></em></span></div>
+      <div class="kpi"><span class="num" id="k-sal">0</span><span>affichent leur salaire dans l'annonce</span></div>
+      <div class="kpi"><span class="num" id="k-jr">0</span><span>ouvertes aux débutants, alternance et stages compris</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec" id="metiers"><div class="wrap">
+  <div class="sec-head"><h2>Quatre familles de métiers</h2><p>Cliquez sur une famille pour ne voir qu'elle. Les chiffres suivent votre zone et vos filtres.</p></div>
+  <div class="tiles" id="tiles"></div>
+</div></section>
+
+<section class="sec dark" id="synthese"><div class="wrap synth">
+  <div>
+    <div class="back" id="back"></div>
+    <p class="eyebrow">Votre lecture du marché</p>
+    <h2 id="syn-title"></h2>
+    <p class="syn-text" id="syn-text"></p>
+    <div class="syn-actions">
+      <button class="btn accent" id="syn-go" type="button">Voir ces opportunités<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button class="btn on-dark" id="share" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>Partager cette vue</button>
+      <a class="btn on-dark" data-link="newsletter" href="#" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>La recevoir chaque lundi</a>
+    </div>
+  </div>
+  <div class="syn-nums" id="syn-nums"></div>
+</div></section>
+
+<section class="sec white" id="carte"><div class="wrap">
+  <div class="grid2">
+    <div class="panel">
+      <h2>Où sont les opportunités</h2>
+      <p class="cap">Plus la teinte est foncée, plus il y a d'opportunités. Cliquez sur un département pour le sélectionner.</p>
+      <div class="field" style="margin-bottom:12px"><label for="zone">Région ou département</label><select id="zone"></select></div>
+      <div class="mapbox" id="mapbox">
+        <svg id="map" viewBox="0 0 640 615" role="img" aria-label="Carte des opportunités par département"></svg>
+        <div class="inset"><span>Île-de-France</span><svg id="idf" role="img" aria-label="Zoom sur l'Île-de-France"></svg></div>
+      </div>
+      <div class="legend"><span id="lg-min">1</span><i id="lg-ramp"></i><span id="lg-max"></span><span>opportunités</span></div>
+      <div class="chips" id="dom" style="margin-top:10px"></div>
+    </div>
+    <div class="panel">
+      <h2>Ce que demandent les annonces <span id="where" style="color:var(--slate);font-weight:500"></span></h2>
+      <p class="cap" id="where-cap"></p>
+      <div class="facts" id="facts"></div>
+      <h3 class="mini">Salaires affichés, en brut annuel</h3>
+      <div id="histo-box"></div>
+      <div class="cols2">
+        <div><h3 class="mini">Certifications citées</h3><div class="rows" id="l-cert"></div><p class="none" id="reco" style="margin-top:6px"></p></div>
+        <div><h3 class="mini">Compétences les plus demandées</h3><div class="rows" id="l-sk"></div></div>
+        <div><h3 class="mini">Qui recrute le plus</h3><div class="rows" id="l-co"></div></div>
+        <div><h3 class="mini" id="l-pl-t">Où</h3><div class="rows" id="l-pl"></div></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec" id="liste"><div class="wrap">
+  <div class="sec-head"><h2>Vos opportunités</h2><p>Classées par indice d'opportunité : fraîcheur, salaire, contrat et précision de l'annonce. Cliquez sur l'indice pour voir le détail.</p></div>
+  <div class="toolbar">
+    <div class="tb1">
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tab-all" aria-selected="true" type="button">Toutes</button>
+        <button role="tab" id="tab-sel" aria-selected="false" type="button">Ma sélection (<span id="sel-n2">0</span>)</button>
+      </div>
+      <select id="sort" aria-label="Trier par"><option value="score">Tri : meilleur indice</option><option value="date">Tri : plus récentes</option><option value="sal">Tri : meilleur salaire</option></select>
+      <select id="f-ct" aria-label="Type de contrat"><option value="">Tous contrats</option><option>CDI</option><option>CDD</option><option>Alternance</option><option>Stage</option><option>Intérim</option><option>Freelance</option><option>Fonction publique</option></select>
+      <input type="search" id="f-q" placeholder="Chercher : CCNA, Lyon, Azure, une entreprise…" aria-label="Recherche libre">
+    </div>
+    <div class="tb2" id="tb2">
+      <button class="chip" id="f-jr" aria-pressed="false" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11.5V16c0 1.5 3 3 6 3s6-1.500 6-3v-4.500"/></svg>Débutant accepté</button>
+      <button class="chip" id="f-sal" aria-pressed="false" type="button">Salaire affiché</button>
+      <button class="chip" id="f-new" aria-pressed="false" type="button">Moins de 7 jours</button>
+      <button class="chip" id="f-rm" aria-pressed="false" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>Télétravail possible</button>
+      <button class="chip" id="f-nv" aria-pressed="false" type="button" hidden>Depuis ma dernière visite <small id="nv-n"></small></button>
+      <span id="pills" class="chips"></span>
+      <button class="btn sm" id="reset" type="button" hidden>Tout réinitialiser</button>
+    </div>
+  </div>
+  <p class="count" id="count"></p>
+  <div class="cards" id="cards"></div>
+  <button class="btn" id="more" type="button">Afficher plus</button>
+</div></section>
+
+<section class="sec white" id="provoquer"><div class="wrap">
+  <div class="sec-head"><h2>La chance, ça se provoque</h2><p>Une opportunité ne vous attend pas. Trois réflexes font la différence, et chacun a son prompt prêt à coller dans votre IA (ChatGPT, Claude, Gemini).</p></div>
+  <div class="steps">
+    <div class="step"><span class="n">01</span><h3>Postulez dans les premiers jours</h3><p>Les candidatures arrivées tôt sont lues en premier. Cinq candidatures soignées par semaine valent mieux que cinquante envoyées à la chaîne.</p><button class="btn" data-gp="plan" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/></svg>Prompt : mon plan de recherche</button></div>
+    <div class="step"><span class="n">02</span><h3>Adaptez chaque CV à l'annonce</h3><p>Les logiciels de tri cherchent les mots de l'annonce : outils, certifications, intitulé exact. Reprenez-les quand ils correspondent à votre parcours.</p><button class="btn" data-gp="cv" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/></svg>Prompt : diagnostic de mon CV</button></div>
+    <div class="step"><span class="n">03</span><h3>Relancez au bout d'une semaine</h3><p>Sans réponse sous 7 jours, une relance courte et polie remet votre candidature en haut de la pile. Votre sélection vous le rappelle.</p><button class="btn" data-gp="relance" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/></svg>Prompt : ma relance</button></div>
+  </div>
+</div></section>
+
+<section class="sec dark" id="formip"><div class="wrap formip">
+  <div>
+    <p class="eyebrow">Formip, organisme de formation IT</p>
+    <h2>Une certification revient dans les annonces qui vous intéressent ?</h2>
+    <p>CCNA, CompTIA A+, Security+ : Formip prépare aux certifications IT par la pratique, avec un formateur. Faites le point sur votre projet avec un conseiller, sans engagement.</p>
+    <div class="syn-actions">
+      <a class="btn accent" data-link="call" href="#" target="_blank" rel="noopener">Faire le point sur mon projet</a>
+      <a class="btn on-dark" data-link="pass" href="#" target="_blank" rel="noopener">Découvrir le Pass IT<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+    </div>
+  </div>
+  <div class="proofs">
+    <div class="proof"><span class="num">700+</span><span>personnes accompagnées depuis 2017</span></div>
+    <div class="proof"><span class="num">90 %</span><span>de réussite au premier passage</span></div>
+    <div class="proof"><span class="num">2017</span><span>partenaire Cisco depuis cette date</span></div>
+  </div>
+</div></section>
+
+<footer class="foot"><div class="wrap">
+  <h2>Comment ce radar est construit</h2>
+  <div class="foot-grid">
+    <div><h3>Ce que nous lisons</h3><p id="m-read"></p></div>
+    <div><h3>Ce que nous écartons</h3><p id="m-drop"></p></div>
+    <div><h3>Ce que nous affichons</h3><p>Le salaire est celui écrit dans l'annonce, converti en brut annuel, jamais estimé. La médiane est calculée sur les annonces qui affichent un salaire exploitable, hors alternance et stages. Une certification « citée » figure dans le texte de l'annonce ; nos conseils de certification sont notre avis, pas une exigence de l'employeur.</p></div>
+    <div><h3>L'indice d'opportunité</h3><p>Sur 100 : fraîcheur (30), salaire affiché (15), niveau du salaire par rapport au métier (20), contrat (15), précision de l'annonce (10), atouts comme le télétravail (10). Il note l'annonce, pas l'employeur, et ne remplace pas votre jugement.</p></div>
+    <div><h3>Les limites</h3><p>Une annonce peut avoir été pourvue depuis sa parution : le bouton « Voir l'annonce » renvoie toujours à la source. « Débutant accepté » et « Télétravail possible » sont relevés dans le texte et peuvent comporter des erreurs.</p></div>
+    <div><h3>Votre sélection reste chez vous</h3><p>Vos favoris et vos statuts de candidature sont enregistrés dans votre navigateur uniquement. Nous ne recevons rien.</p></div>
+  </div>
+  <p class="legal">Tous les postes sont ouverts à toutes et à tous : la mention H/F a été retirée des intitulés pour alléger la lecture. Sources des annonces : Indeed et HelloWork. Radar édité par Formip.</p>
+</div></footer>
+
+<dialog id="dlg" aria-labelledby="dlg-t"><div id="dlg-in"></div></dialog>
+<div class="tip" id="tip"></div><div class="toast" id="toast" role="status"></div></div>

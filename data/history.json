@@ -1,0 +1,63 @@
+[
+ {
+  "date": "2026-12-05",
+  "total": 2587,
+  "new7": 1058,
+  "cats": {
+   "cyber": 524,
+   "cloud": 645,
+   "reseau": 711,
+   "support": 707
+  },
+  "med": {
+   "cyber": 50000.0,
+   "cloud": 47500.0,
+   "reseau": 40000.0,
+   "support": 27000.0
+  },
+  "junior": 215,
+  "sal": 1383,
+  "certs": [
+   [
+    "CISSP",
+    70
+   ],
+   [
+    "ITIL Foundation",
+    40
+   ],
+   [
+    "Kubernetes CKA",
+    37
+   ],
+   [
+    "CCNP",
+    33
+   ],
+   [
+    "AWS Certified",
+    31
+   ],
+   [
+    "Certif. Microsoft",
+    27
+   ],
+   [
+    "ISO 27001 Lead",
+    26
+   ],
+   [
+    "CCNA",
+    22
+   ],
+   [
+    "CEH",
+    21
+   ],
+   [
+    "CISM",
+    20
+   ]
+  ]
+ }
+]
