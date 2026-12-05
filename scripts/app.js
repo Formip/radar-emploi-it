@@ -421,7 +421,7 @@ function boot(ROOT, DATA, MODE) {
     const pep = L.filter(o => o.sc >= 80).length;
     $("#count").innerHTML = `${nf(L.length)} ${plural(L.length, "opportunité")} <small>· ${st.k ? CATS[st.k].n : "tous métiers"} · ${zoneName()}${pep ? " · dont " + nf(pep) + " " + plural(pep, "pépite") : ""}${G.length < L.length ? " · regroupées en " + nf(G.length) + " annonces (même poste dans plusieurs villes)" : ""}</small>`;
     let h = G.slice(0, st.shown).map(g => card(g[0], g.slice(1)));
-    if (h.length >= 6) h.splice(6, 0, `<div class="nl-card"><div><h3>Recevez les nouvelles opportunités chaque lundi</h3><p>Le Signal IT, la lettre hebdomadaire de Formip : les chiffres du radar, les pépites de la semaine et un conseil pour postuler.</p></div><a class="btn accent" href="${link("newsletter")}" target="_blank" rel="noopener">${icon("mail")}Je m'inscris</a></div>`);
+    if (h.length >= 6) h.splice(6, 0, `<div class="nl-card"><div><h3>Recevez les nouvelles opportunités chaque lundi</h3><p>Le Signal IT, la lettre hebdomadaire de Formip : les chiffres du radar, les pépites de la semaine et un conseil pour postuler.</p></div><a class="btn accent" data-link="newsletter" href="${link("newsletter")}" target="_blank" rel="noopener">${icon("mail")}Je m'inscris</a></div>`);
     $("#cards").innerHTML = L.length ? h.join("") : `<div class="empty">Aucune opportunité ne correspond à ces filtres. Retirez un filtre ou élargissez la zone : il y en a ${nf(O.length)} sur le radar.</div>`;
     $("#more").style.display = G.length > st.shown ? "flex" : "none";
     $("#more").textContent = `Afficher 20 de plus (${nf(G.length - st.shown)} restantes)`;
@@ -506,6 +506,8 @@ function boot(ROOT, DATA, MODE) {
     const showSel = () => { st.tab = "sel"; renderList(); goList(); };
     $("#tab-sel").addEventListener("click", () => { st.tab = "sel"; renderList(); }); $("#open-sel").addEventListener("click", showSel);
     ROOT.addEventListener("click", e => {
+      const nl = e.target.closest('[data-link="newsletter"]');
+      if (nl && $("#signal")) { e.preventDefault(); $("#signal").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
       const z = e.target.closest("[data-zone]"); if (z) { setZone(st.zone === z.dataset.zone ? "" : z.dataset.zone); return; }
       const c = e.target.closest("[data-cert]"); if (c) { st.cert = st.cert === c.dataset.cert ? "" : c.dataset.cert; st.tab = "all"; refresh(); goList(); return; }
       const q = e.target.closest("[data-q]"); if (q) { st.q = q.dataset.q; st.tab = "all"; refresh(); goList(); return; }
