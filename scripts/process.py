@@ -2,6 +2,10 @@
 
 Usage : python3 process.py raw.json hellowork.json out.json [offres_precedentes.json] [history.json]
 
+raw.json contient aussi, sous les clés « lu » et « ch », les annonces de la section premium (Luxembourg via Indeed,
+Suisse romande via jobs.ch). Elles passent par les mêmes filtres mais sont écrites à part (clé « intl ») :
+elles n'entrent ni dans les chiffres, ni dans la carte, ni dans l'historique de la France.
+
 Ce que fait ce script, dans l'ordre :
   1. lit les annonces brutes des deux sources ;
   2. écarte : hors France, hors informatique, annonces d'écoles, doublons, plus de 30 jours ;
@@ -157,7 +161,9 @@ CATS = [
     ("cyber", re.compile(
         r"cyber|securite (des )?(si\b|systemes d.information|informatique|reseau|operationnelle|cloud|it\b)|\bsoc\b|pentest|"
         r"test(eur)? d.intrusion|\brssi\b|\bcsirt\b|\bcert\b|(analyste|ingenieur\S*|consultant\S*|architecte|expert\S*|auditeur\S*) (en )?securite|"
-        r"\bgrc\b|iso ?27001|\bsiem\b|threat|forensic|red team|blue team|securite it|ethical hack|\biam\b|\bedr\b")),
+        r"\bgrc\b|iso ?27001|\bsiem\b|threat|forensic|red team|blue team|securite it|ethical hack|\biam\b|\bedr\b|"
+        r"information security|(it )?security (officer|engineer|analyst|operations|expert|consultant|architect|specialist)|"
+        r"identity (and|&) access")),
     ("cloud", re.compile(
         r"cloud|devops|devsecops|\bsre\b|site reliability|kubernetes|openshift|platform engineer|ingenieur\S* plateforme|"
         r"azure|\baws\b|\bgcp\b|finops|terraform")),
@@ -179,7 +185,8 @@ STRONG_TITLE = re.compile(
     r"active directory|sysops|netdevops|\bsre\b|middleware|\bsiem\b|\bgrc\b|\brssi\b|\biam\b|\bedr\b|\bsoc\b|sysadmin|"
     r"system administrator|network (engineer|administrator)|\bnoc\b|wi-?fi|\blan\b|\bwan\b|sd-wan|voip|toip|terraform|finops|"
     r"support (de )?proximite|technicien\S* (de )?proximite|proximite vip|support vip|support (logiciel|applicatif)|"
-    r"telecoms? ?(et|&) ?reseaux?|\bsic\b|infogerance|telephonie ip|\bipbx\b")
+    r"telecoms? ?(et|&) ?reseaux?|\bsic\b|infogerance|telephonie ip|\bipbx\b|information security|security officer|"
+    r"identity (and|&) access|it security|systemadministrator|systemtechniker|informatiker")
 IT_STRONG = [re.compile(p) for p in [
     r"active directory", r"windows server", r"windows 1[01]", r"office 365|microsoft 365|\bo365\b|\bm365\b", r"\bglpi\b", r"servicenow",
     r"\btickets?\b|ticketing", r"helpdesk|help desk|service desk", r"postes? de travail", r"parc informatique",
@@ -364,6 +371,10 @@ REQS = [("Anglais", re.compile(
             r"anglais (courant|professionnel|technique|operationnel|bilingue|indispensable|exige|requis|obligatoire|niveau [bc][12])|"
             r"(bon|tres bon|excellent) niveau d.anglais|maitrise de l.anglais|fluent in english|english (is )?(required|mandatory)|"
             r"niveau d.anglais (courant|professionnel|b2|c1)|anglais\s*:\s*(courant|professionnel|b2|c1)|fluent english"), None),
+        ("Allemand", re.compile(r"allemand (courant|professionnel|indispensable|exige|requis|obligatoire|un atout|souhaite|niveau [bc][12])|"
+                                r"(bonnes?|tres bonnes?|excellentes?) connaissances? (de l.|en )allemand|maitrise de l.allemand|"
+                                r"\bgerman\b|deutschkenntnisse|\bdeutsch\b|bilingue (francais ?[-/] ?allemand|allemand ?[-/] ?francais)"), None),
+        ("Luxembourgeois", re.compile(r"luxembourgeois (courant|indispensable|exige|requis|un atout|souhaite)|luxembourgish|letzebuergesch"), None),
         ("Permis B", re.compile(r"permis b\b|permis de conduire"), None),
         ("Habilitation défense", re.compile(r"habilitation (secret|confidentiel|defense|de securite)|habilitable|secret defense|confidentiel defense"), None),
         ("Astreintes", re.compile(r"\bastreintes?\b"), re.compile(r"(pas|sans|aucune) d?.?\s*astreinte"))]
@@ -407,6 +418,95 @@ def salary(mn, mx, unit, ct):
     if hi > 1.8 * lo or (ct not in ("Alternance", "Stage") and lo < 21000):
         reliable = 0
     return lo, hi, None, reliable
+
+
+CH_CANTON = {"GE": "Genève", "VD": "Vaud", "VS": "Valais", "NE": "Neuchâtel", "FR": "Fribourg", "JU": "Jura", "BE": "Berne"}
+
+
+def parse_money(txt):
+    """Salaire écrit en clair (jobs.ch) : « CHF 90'000 - 110'000 », « 7 500 CHF par mois ». Renvoie (min, max, unité)."""
+    t = norm(txt or "")
+    if not t:
+        return None, None, None
+    nums = [int(re.sub(r"[ '’\u202f\u00a0.]", "", m)) for m in re.findall(r"\d{1,3}(?:[ '’\u202f\u00a0.]\d{3})+|\d{4,6}", t)]
+    nums = [n for n in nums if 1000 <= n <= 400000]
+    if not nums:
+        return None, None, None
+    unit = "MONTH" if re.search(r"mois|month|monat|mensuel", t) else "HOUR" if re.search(r"heure|hour|stunde", t) else "YEAR"
+    return min(nums), max(nums), unit
+
+
+def salary_intl(mn, mx, unit, ct):
+    """Comme salary(), en devise locale et avec des bornes adaptées aux salaires suisses et luxembourgeois."""
+    vals = [v for v in (mn, mx) if isinstance(v, (int, float)) and v > 0]
+    if not vals:
+        return None, None, 0
+    lo, hi, unit = min(vals), max(vals), (unit or "").upper()
+    if unit == "YEAR" and hi < 15000:
+        unit = "MONTH"
+    if unit == "MONTH" and lo > 25000:
+        unit = "YEAR"
+    f = FACT.get(unit)
+    if not f or (unit == "HOUR" and lo > 150):
+        return None, None, 0
+    lo, hi = round(lo * f), round(hi * f)
+    if lo < 18000 or hi > 300000:
+        return None, None, 0
+    return lo, hi, int(hi <= 1.8 * lo and (ct in ("Alternance", "Stage") or lo >= 36000))
+
+
+CITY_FIX = {"sjur": "Esch-sur-Alzette", "esch-sur": "Esch-sur-Alzette", "luxembourg city": "Luxembourg", "geneva": "Genève",
+            "lausanne": "Lausanne"}
+CH_PERMIT = re.compile(r"nationalite suisse|permis d.etablissement|permis de travail (suisse|valable)|autorisation de travail|"
+                       r"work permit|au benefice d.un permis|permis (b|c|g) (ou|valable)|permis valable")
+DE_W = re.compile(r"\b(und|der|die|das|mit|fur|wir|sie|ihre|eine|einen|bei)\b")
+EN_W = re.compile(r"\b(the|and|with|you|your|our|will|for|team|experience)\b")
+FR_W = re.compile(r"\b(le|la|les|et|des|vous|nous|pour|avec|une|votre)\b")
+
+
+def intl_lang(desc):
+    """Langue de rédaction de l'annonce, si ce n'est pas le français."""
+    t = norm(desc[:3000])
+    de, en, fr = len(DE_W.findall(t)), len(EN_W.findall(t)), len(FR_W.findall(t))
+    if de >= 12 and de > fr:
+        return "Allemand"
+    if en >= 15 and en > fr:
+        return "Anglais"
+    return ""
+
+
+def intl_offers():
+    """Annonces de la section premium, au même format que les annonces françaises avant tri."""
+    raw = json.load(open(RAW))
+    res = []
+    for it in raw.get("lu", []):
+        loc = it.get("location") or {}
+        sal = it.get("baseSalary") or {}
+        d = it.get("description")
+        desc = (d or {}).get("text", "") if isinstance(d, dict) else (d or "")
+        if (loc.get("countryCode") or "LU") != "LU":
+            continue
+        res.append(dict(src="Indeed", id="lu" + it["key"], co="LU", cur=sal.get("currencyCode") or "EUR", title=it.get("title") or "",
+                        company=(it.get("employer") or {}).get("name") or "", city=loc.get("city") or "", zone="",
+                        date=(it.get("datePublished") or "")[:10], expiry="", url=it.get("url") or it.get("jobUrl"),
+                        ct=", ".join((it.get("jobTypes") or {}).values()), desc=desc, salmin=sal.get("min"), salmax=sal.get("max"),
+                        unit=sal.get("unitOfWork")))
+    for it in raw.get("ch", []):
+        mn, mx, unit = parse_money(it.get("salary_text"))
+        et = norm(it.get("employment_type"))
+        ct = ("Stage" if "intern" in et else "Alternance" if "apprentic" in et else "CDD" if "temporary" in et
+              else "Freelance" if "freelance" in et or "contract" in et else "")
+        loc = re.sub(r"^\d{4}\s+", "", it.get("location") or "").strip()
+        wl = (it.get("workload_min"), it.get("workload_max"))
+        desc = it.get("description_full") or it.get("description_md") or it.get("description_snippet") or ""
+        res.append(dict(src="jobs.ch", id="ch" + str(it.get("id")), co="CH", cur="CHF", title=it.get("title") or "",
+                        company=it.get("company_name") or it.get("company") or "", city=re.sub(r"\s+[A-Z]{2}$", "", loc),
+                        zone=CH_CANTON.get(it.get("canton") or "", it.get("canton") or ""),
+                        date=(it.get("posted_at") or it.get("first_published_at") or "")[:10], expiry=(it.get("expires_at") or "")[:10],
+                        url=it.get("source_url") or it.get("original_job_url") or it.get("apply_url"), ct=ct, desc=desc,
+                        salmin=mn, salmax=mx, unit=unit,
+                        wl=(f"{wl[0]} %" if wl[0] == wl[1] else f"{wl[0]} à {wl[1]} %") if wl[0] and wl[1] and wl[0] < 100 else ""))
+    return res
 
 
 def main():
@@ -519,6 +619,74 @@ def main():
     stats["gardees"] = len(clean)
     clean.sort(key=lambda x: (x["p"], x["i"]), reverse=True)
 
+    # ---------- section premium : Suisse romande et Luxembourg (même tri, données à part)
+    istats, ikept = Counter(), {}
+    for o in intl_offers():
+        istats["lues_" + o["co"]] += 1
+        try:
+            age = (TODAY - dt.date.fromisoformat(o["date"])).days
+        except Exception:
+            continue
+        if age > MAX_AGE or age < -1 or (o["expiry"] and o["expiry"] < TODAY.isoformat()) or not o["url"]:
+            continue
+        cat = classify(o["title"], o["desc"])
+        if not cat:
+            istats["hors_sujet"] += 1; continue
+        ct = contract(o["ct"], o["title"], o["desc"]) or ("CDI" if o["co"] == "LU" and re.search(r"\bcdi\b|permanent|unbefristet", norm(o["ct"] + " " + o["desc"][:900])) else "")
+        if o["co"] == "CH" and not ct and re.search(r"\bcdi\b|duree indeterminee|poste fixe|unbefristet", norm(o["desc"][:1500])):
+            ct = "CDI"
+        if SCHOOL_NAME.search(norm(o["company"])):
+            continue
+        title = clean_title(re.sub(r"\s*\(?(?:\bde\s+)?\b\d{2,3}\s*%?\s*(?:(?:[-–/]|\ba\b|à)\s*\d{2,3}\s*)?%\)?", "", o["title"]))
+        if len(title) < 4:
+            continue
+        full = o["title"] + " " + o["desc"]
+        xp, junior, senior = experience(o["title"], o["desc"], None)
+        if ct in ("Alternance", "Stage"):
+            junior, senior = True, False
+        lo, hi, ok = salary_intl(o["salmin"], o["salmax"], o["unit"], ct)
+        rq = find_reqs(full)
+        lang = intl_lang(o["desc"])            # une annonce rédigée en allemand ou en anglais exige cette langue
+        if lang and lang not in rq:
+            rq.insert(0, lang)
+        if o["co"] == "CH":                    # en Suisse, « permis B » désigne aussi un titre de séjour : on lève l'ambiguïté
+            rq = ["Permis de conduire" if r == "Permis B" else r for r in rq]
+            if CH_PERMIT.search(norm(o["desc"])):
+                rq.append("Permis de travail suisse exigé")
+        city = next((v for k, v in CITY_FIX.items() if k in norm(o["city"])), o["city"])
+        rec = dict(i=o["id"], co=o["co"], cur=o["cur"] if lo else "", t=title, c=(smart_company(o["company"]) or "Entreprise confidentielle")[:60],
+                   v=city.strip()[:40], z=o["zone"], d="", g="", p=o["date"], u=o["url"], s=o["src"], k=cat, ct=ct, lo=lo, hi=hi,
+                   tj=None, w=ok, r=remote(o["desc"]), j=junior, sr=senior, x=xp, ce=find_certs(full), sk=find_skills(full),
+                   rq=rq)
+        if o["expiry"]:
+            rec["e"] = o["expiry"]
+        if o.get("wl"):
+            rec["wl"] = o["wl"]
+        key = (o["co"],) + keyof(title, rec["c"], "", rec["v"])
+        old = ikept.get(key)
+        if old and (1 if old["lo"] else 0, old["p"]) >= (1 if lo else 0, rec["p"]):
+            continue
+        ikept[key] = rec
+    intl = list(ikept.values())
+    if PREV:
+        try:
+            iprev = json.load(open(PREV)).get("intl", [])
+        except Exception:
+            iprev = []
+        ids = {o["i"] for o in intl}
+        ikeys = set(ikept)
+        for o in iprev:
+            try:
+                age = (TODAY - dt.date.fromisoformat(o["p"])).days
+            except Exception:
+                continue
+            key = (o["co"],) + keyof(o["t"], o["c"], "", o["v"])
+            if o["i"] in ids or key in ikeys or age > MAX_AGE or (o.get("e") and o["e"] < TODAY.isoformat()):
+                continue
+            ikeys.add(key); ids.add(o["i"]); intl.append(o)
+    intl.sort(key=lambda x: (x["p"], x["i"]), reverse=True)
+    istats.update({"CH": sum(1 for o in intl if o["co"] == "CH"), "LU": sum(1 for o in intl if o["co"] == "LU")})
+
     def median(vals):
         s = sorted(vals); n = len(s)
         return None if not n else (s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2)
@@ -542,8 +710,9 @@ def main():
 
     json.dump(dict(generated=TODAY.isoformat(), stats=dict(stats), regions={k: v[0] for k, v in REGIONS.items()}, dep2reg=DEP2REG,
                    history=[dict(date=h["date"], total=h["total"], new7=h["new7"], cats=h["cats"]) for h in (history or [week])][-12:],
-                   offers=clean), open(OUT, "w"), ensure_ascii=False, separators=(",", ":"))
+                   offers=clean, intl=intl, istats=dict(istats)), open(OUT, "w"), ensure_ascii=False, separators=(",", ":"))
     print(dict(stats))
+    print("section premium", dict(istats), "| salaire affiché", sum(1 for o in intl if o["lo"]))
     print("métiers", week["cats"], "| médianes", week["med"])
     print("salaire affiché", week["sal"], "| débutant", week["junior"], "| avec certification", sum(1 for o in clean if o["ce"]),
           "| sans département", sum(1 for o in clean if not o["d"]))

@@ -100,6 +100,12 @@ function boot(ROOT, DATA, MODE) {
     o.sc = f + s1 + s2 + c + p + b;
   }
   O.forEach(scoreOf);
+  // section premium : Suisse romande et Luxembourg, à part des chiffres et de la carte de la France
+  const COUNTRY = { CH: ["Suisse romande", "en Suisse romande"], LU: ["Luxembourg", "au Luxembourg"] };
+  const where = o => o.co ? COUNTRY[o.co][1] : "en France";
+  const IO = (DATA.intl || []).filter(o => { o.a = ageOf(o.p); return o.a <= 30 && !(o.e && o.e < TODAY) && CATS[o.k] && COUNTRY[o.co]; });
+  IO.forEach(o => { o.m = o.lo ? (o.lo + o.hi) / 2 : null; o.st = false; scoreOf(o); BYID[o.i] = o; });
+  const money = (v, cur) => cur === "CHF" ? (Math.round(v / 100) / 10).toLocaleString("fr-FR") + " k CHF" : ke(v);
   const band = s => s >= 80 ? ["Pépite", "#1B8A5A"] : s >= 65 ? ["Solide", "#0F87B0"] : s >= 45 ? ["À étudier", "#5C6B7A"] : ["À vérifier", "#A3AEBA"];
 
   /* ---------- État ---------- */
@@ -263,6 +269,10 @@ function boot(ROOT, DATA, MODE) {
   /* ---------- Conseils et prompts ---------- */
   function advice(o) {
     const a = [], q = Q[o.k];
+    if (o.co === "CH") a.push("Poste en Suisse : si vous habitez en France, c'est l'employeur qui demande pour vous le permis G de frontalier. Comparez le salaire en net, après assurance maladie et coût de la vie.");
+    if (o.co === "LU") a.push("Poste au Luxembourg : vous pouvez l'occuper en restant résident français, comme frontalier. Vérifiez l'imposition et le nombre de jours de télétravail autorisés avant de signer.");
+    if (o.rq.includes("Permis de travail suisse exigé")) a.push("L'annonce parle de nationalité suisse ou de permis de travail : demandez au recruteur si un futur frontalier peut postuler avant de préparer votre dossier.");
+    if (o.rq.includes("Allemand")) a.push("L'allemand est demandé : indiquez votre niveau réel (A2, B1, B2…), le recruteur le vérifiera en entretien.");
     if (o.a <= 2) a.push("Annonce toute fraîche : postulez aujourd'hui, les premières candidatures sont lues en premier.");
     else if (o.a >= 21) a.push(`Annonce publiée il y a ${o.a} jours : écrivez ou appelez le recruteur pour vérifier que le poste est toujours ouvert avant de préparer votre dossier.`);
     if (o.ce.length) a.push(`L'annonce cite ${o.ce.join(", ")}. Si vous l'avez, placez-la tout en haut du CV. Si vous la préparez, écrivez « en cours de préparation » avec la date d'examen prévue.`);
@@ -282,10 +292,10 @@ function boot(ROOT, DATA, MODE) {
     if (o.via) a.push("Annonce relayée par Talents Handicap, forum de recrutement inclusif : la candidature passe par leur plateforme.");
     return a.slice(0, 6);
   }
-  const ctx = o => `Poste : ${o.t}\nEntreprise : ${o.c}${o.v ? " (" + o.v + ")" : ""}\nContrat : ${o.ct || "non précisé"}\nMots-clés relevés dans l'annonce : ${[...o.ce, ...o.sk, ...o.rq].join(", ") || "aucun"}\nLien de l'annonce : ${o.u}`;
+  const ctx = o => `Poste : ${o.t}\nEntreprise : ${o.c}${o.v ? " (" + o.v + ")" : ""}\nContrat : ${o.ct || "non précisé"}\nMots-clés relevés dans l'annonce : ${[...o.ce, ...o.sk, ...o.rq].join(", ") || "aucun"}\nLien de l'annonce : ${o.u}${o.co ? "\nPays : " + COUNTRY[o.co][0] + " (je postule depuis la France)" : ""}`;
   const PROMPTS = {
-    cv: ["CV", o => `Tu es un recruteur IT expérimenté en France. Aide-moi à adapter mon CV à cette annonce.\n\n${ctx(o)}\n\nTexte complet de l'annonce :\n[COLLEZ ICI LE TEXTE DE L'ANNONCE]\n\nMon CV actuel :\n[COLLEZ ICI VOTRE CV]\n\nCe que j'attends :\n1. Les 5 écarts les plus importants entre mon CV et l'annonce.\n2. Un titre de CV et un résumé de 3 lignes adaptés à ce poste.\n3. Mes expériences réécrites avec des verbes d'action et des résultats chiffrés, en reprenant les mots-clés de l'annonce uniquement quand ils correspondent à ce que j'ai vraiment fait.\n4. La rubrique compétences et certifications réordonnée pour ce poste.\nN'invente aucune expérience ni aucune certification.`],
-    lettre: ["Lettre", o => `Tu es un recruteur IT en France. Rédige une lettre de motivation courte (moins de 200 mots), directe, sans formule creuse, pour cette annonce.\n\n${ctx(o)}\n\nTexte de l'annonce :\n[COLLEZ ICI LE TEXTE DE L'ANNONCE]\n\nMon profil (CV ou quelques lignes) :\n[COLLEZ ICI VOTRE CV]\n\nStructure : 1) pourquoi cette entreprise et ce poste précisément, 2) deux réalisations concrètes qui prouvent que je peux tenir le poste, 3) une proposition d'échange. Ton professionnel, vouvoiement. N'invente rien sur mon parcours.`],
+    cv: ["CV", o => `Tu es un recruteur IT expérimenté ${where(o)}. Aide-moi à adapter mon CV à cette annonce.\n\n${ctx(o)}\n\nTexte complet de l'annonce :\n[COLLEZ ICI LE TEXTE DE L'ANNONCE]\n\nMon CV actuel :\n[COLLEZ ICI VOTRE CV]\n\nCe que j'attends :\n1. Les 5 écarts les plus importants entre mon CV et l'annonce.\n2. Un titre de CV et un résumé de 3 lignes adaptés à ce poste.\n3. Mes expériences réécrites avec des verbes d'action et des résultats chiffrés, en reprenant les mots-clés de l'annonce uniquement quand ils correspondent à ce que j'ai vraiment fait.\n4. La rubrique compétences et certifications réordonnée pour ce poste.\nN'invente aucune expérience ni aucune certification.${o.co ? `\n5. Le poste est ${where(o)} : adapte le CV aux usages locaux (langues avec niveau, permis de travail ou statut de frontalier, disponibilité) et signale-moi ce qui diffère d'un CV français.` : ""}`],
+    lettre: ["Lettre", o => `Tu es un recruteur IT ${where(o)}. Rédige une lettre de motivation courte (moins de 200 mots), directe, sans formule creuse, pour cette annonce.\n\n${ctx(o)}\n\nTexte de l'annonce :\n[COLLEZ ICI LE TEXTE DE L'ANNONCE]\n\nMon profil (CV ou quelques lignes) :\n[COLLEZ ICI VOTRE CV]\n\nStructure : 1) pourquoi cette entreprise et ce poste précisément, 2) deux réalisations concrètes qui prouvent que je peux tenir le poste, 3) une proposition d'échange. Ton professionnel, vouvoiement. N'invente rien sur mon parcours.`],
     message: ["Message au recruteur", o => `Rédige un message de 4 lignes maximum à envoyer au recruteur (LinkedIn ou e-mail) après ma candidature à cette annonce.\n\n${ctx(o)}\n\nMon atout principal pour ce poste : [EN UNE PHRASE]\n\nLe message doit : dire que j'ai postulé, donner mon atout en une phrase concrète, proposer un échange de 15 minutes. Vouvoiement, aucun superlatif. Donne deux variantes.`],
     entretien: ["Entretien", o => `Tu es responsable technique et tu recrutes pour ce poste. Prépare-moi à l'entretien.\n\n${ctx(o)}\n\nMon profil :\n[COLLEZ ICI VOTRE CV]\n\n1. Pose-moi les 10 questions techniques les plus probables d'après les mots-clés de l'annonce, de la plus simple à la plus difficile.\n2. Ajoute 5 questions de comportement (motivation, gestion d'un incident, travail en équipe).\n3. Pour chaque question, donne les points attendus dans une bonne réponse.\n4. Termine par 3 questions pertinentes que je peux poser au recruteur.\nEnsuite, propose-moi de simuler l'entretien question par question.`],
     relance: ["Relance", o => `Rédige un message de relance court (5 lignes maximum), poli et confiant, pour une candidature restée sans réponse.\n\n${ctx(o)}\nCandidature envoyée le : [DATE]\nMon atout principal : [EN UNE PHRASE]\n\nRappelle le poste, redis mon atout en une phrase, propose un échange de 15 minutes. Donne une version e-mail et une version LinkedIn. Vouvoiement.`]
@@ -350,7 +360,7 @@ function boot(ROOT, DATA, MODE) {
   function toggleSel(id) {
     if (SEL[id]) { delete SEL[id]; toast("Retirée de votre sélection."); }
     else { const o = BYID[id]; if (!o) return; SEL[id] = { t: o.t, c: o.c, v: o.v, u: o.u, k: o.k, s: "todo", ts: TODAY }; toast("Ajoutée à votre sélection. Retrouvez-la dans l'onglet « Ma sélection »."); }
-    saveSel(); renderList(false);
+    saveSel(); renderList(false); renderPremium(false);
   }
 
   /* ---------- Liste ---------- */
@@ -362,14 +372,14 @@ function boot(ROOT, DATA, MODE) {
   }
   function card(o, others = []) {
     const q = Q[o.k];
-    const sal = o.lo ? `<span class="num">${ke(o.lo)}${o.hi !== o.lo ? " à " + ke(o.hi) : ""}</span><small>brut annuel</small>${o.st && q.med && o.m >= q.med * 1.08 ? `<br><span class="vs">au-dessus de la médiane du métier</span>` : ""}`
+    const sal = o.lo ? `<span class="num">${money(o.lo, o.cur)}${o.hi !== o.lo ? " à " + money(o.hi, o.cur) : ""}</span><small>brut annuel</small>${o.st && q.med && o.m >= q.med * 1.08 ? `<br><span class="vs">au-dessus de la médiane du métier</span>` : ""}`
       : o.tj ? `<span class="num">${nf(o.tj)} €</span><small>par jour (freelance)</small>` : `<small>Salaire non affiché</small>`;
     const xp = o.j ? `<span class="b jr">${icon("cap")}Débutant accepté</span>` : o.x >= 2 ? `<span class="b">${o.x} ans d'expérience${o.x >= 5 ? " et plus" : ""}</span>` : o.sr ? `<span class="b">Profil confirmé</span>` : "";
     return `<article class="card" style="--tc:${CATS[o.k].c}" id="o-${o.i}">
       ${ringSvg(o)}
-      <div><h3>${esc(o.t)}</h3><p class="meta">${esc(o.c)}${o.v ? " · " + esc(o.v) : ""}${o.d ? " (" + o.d + ")" : ""} · ${ago(o.a)}${o.via ? " · via Talents Handicap" : ""}</p></div>
+      <div><h3>${esc(o.t)}</h3><p class="meta">${esc(o.c)}${o.v ? " · " + esc(o.v) : ""}${o.d ? " (" + o.d + ")" : ""}${o.z && o.z !== o.v ? " (" + esc(o.z) + ")" : ""} · ${ago(o.a)}${o.via ? " · via Talents Handicap" : ""}</p></div>
       <div class="sal">${sal}</div>
-      <div class="badges">${o.a <= 3 ? `<span class="b new">Nouveau</span>` : ""}${PREV && o.p > PREV && o.a > 3 ? `<span class="b new">Depuis votre visite</span>` : ""}<span class="b cat">${CATS[o.k].n}</span><span class="b">${esc(o.ct || "Contrat non précisé")}</span>${xp}${o.r ? `<span class="b">${icon("home")}Télétravail possible</span>` : ""}${o.ce.map(c => `<span class="b cert" title="Citée dans l'annonce">${icon("check")}${esc(c)}</span>`).join("")}${o.rq.map(r => `<span class="b rq">${icon("alert")}${esc(r)}</span>`).join("")}</div>
+      <div class="badges">${o.co ? `<span class="b co">${COUNTRY[o.co][0]}</span>` : ""}${o.a <= 3 ? `<span class="b new">Nouveau</span>` : ""}${PREV && o.p > PREV && o.a > 3 ? `<span class="b new">Depuis votre visite</span>` : ""}<span class="b cat">${CATS[o.k].n}</span><span class="b">${esc(o.ct || "Contrat non précisé")}</span>${o.wl ? `<span class="b">Taux ${esc(o.wl)}</span>` : ""}${xp}${o.r ? `<span class="b">${icon("home")}Télétravail possible</span>` : ""}${o.ce.map(c => `<span class="b cert" title="Citée dans l'annonce">${icon("check")}${esc(c)}</span>`).join("")}${o.rq.map(r => `<span class="b rq">${icon("alert")}${esc(r)}</span>`).join("")}</div>
       ${o.sk.length ? `<p class="skills">Compétences citées : ${o.sk.slice(0, 7).map(esc).join(" · ")}</p>` : ""}
       ${others.length ? `<p class="also">Aussi proposé à : ${others.slice(0, 5).map(x => `<a href="${esc(x.u)}" target="_blank" rel="noopener nofollow">${esc(x.v || (MAP[x.d] ? MAP[x.d][0] : x.d) || "autre ville")}</a>`).join(", ")}${others.length > 5 ? ` et ${others.length - 5} autres villes` : ""}</p>` : ""}
       <div class="acts"><a class="btn sm primary" href="${esc(o.u)}" target="_blank" rel="noopener nofollow">Voir l'annonce et postuler${icon("ext")}</a>
@@ -416,6 +426,23 @@ function boot(ROOT, DATA, MODE) {
     $("#more").style.display = G.length > st.shown ? "flex" : "none";
     $("#more").textContent = `Afficher 20 de plus (${nf(G.length - st.shown)} restantes)`;
   }
+  /* ---------- Section premium ---------- */
+  const pst = { co: "", k: "", shown: 6 };
+  function renderPremium(reset = true) {
+    if (!IO.length) return;
+    $("#premium").hidden = false; $("#x-prem").hidden = false;
+    if (reset) pst.shown = 6;
+    const n = c => IO.filter(o => !c || o.co === c).length;
+    $("#prem-tabs").innerHTML = [["", "Les deux"], ["CH", "Suisse romande"], ["LU", "Luxembourg"]].map(([c, l]) => `<button role="tab" type="button" data-pco="${c}" aria-selected="${pst.co === c}">${l} (${n(c)})</button>`).join("");
+    const base = IO.filter(o => !pst.co || o.co === pst.co);
+    $("#prem-k").innerHTML = Object.entries(CATS).map(([k, c]) => { const m = base.filter(o => o.k === k).length; return m ? `<button class="chip" type="button" data-pk="${k}" aria-pressed="${pst.k === k}">${c.n} <small>${m}</small></button>` : ""; }).join("");
+    const L = base.filter(o => !pst.k || o.k === pst.k).sort((a, b) => b.sc - a.sc || a.a - b.a);
+    const sal = L.filter(o => o.lo).length, nw = L.filter(o => o.a <= 7).length;
+    $("#prem-count").innerHTML = `${nf(L.length)} ${plural(L.length, "opportunité")} <small>· ${pst.co ? COUNTRY[pst.co][0] : "Suisse romande et Luxembourg"} · ${nf(nw)} ${plural(nw, "publiée")} ces 7 derniers jours · ${nf(sal)} avec salaire affiché</small>`;
+    $("#prem-cards").innerHTML = L.length ? L.slice(0, pst.shown).map(o => card(o)).join("") : `<div class="empty">Aucune opportunité pour ce choix cette semaine.</div>`;
+    $("#prem-more").style.display = L.length > pst.shown ? "flex" : "none";
+    $("#prem-more").textContent = `Afficher 10 de plus (${nf(L.length - pst.shown)} restantes)`;
+  }
   function renderPills() {
     const p = [];
     if (st.k) p.push(["k", CATS[st.k].n]); if (st.zone) p.push(["zone", zoneName()]); if (st.cert) p.push(["cert", "Certification : " + st.cert]); if (st.q) p.push(["q", "« " + st.q + " »"]);
@@ -447,7 +474,7 @@ function boot(ROOT, DATA, MODE) {
     $("#brand").href = link("site");
     $$("[data-link]").forEach(a => a.href = link(a.dataset.link));
     const s = DATA.stats || {};
-    $("#m-read").textContent = `Les annonces publiées sur Indeed et HelloWork pour treize intitulés de métiers IT, dans toute la France. Lors de la dernière collecte : ${nf(s.lues || 0)} annonces lues. Au total, ${nf(O.length)} opportunités sont sur le radar.`;
+    $("#m-read").textContent = `Les annonces publiées sur Indeed et HelloWork pour treize intitulés de métiers IT, dans toute la France. Lors de la dernière collecte : ${nf(s.lues || 0)} annonces lues. Au total, ${nf(O.length)} opportunités sont sur le radar.${IO.length ? ` Section premium : jobs.ch, qui reprend jobup.ch, pour la Suisse romande (Genève, Vaud, Valais, Neuchâtel, Fribourg, Jura) et Indeed Luxembourg, ${nf(IO.length)} opportunités retenues. Elles n'entrent pas dans les chiffres de la France.` : ""}`;
     $("#m-drop").textContent = `Lors de la dernière collecte : le hors-sujet (${nf(s.hors_sujet || 0)} annonces : commerce, développement, réseaux d'eau ou d'énergie…), les annonces d'écoles présentées comme des offres d'emploi (${nf(s.ecoles || 0)}), les doublons (${nf(s.doublons || 0)}). Et tout ce qui a plus de 30 jours.`;
     if (PREV) {
       const n = O.filter(o => o.p > PREV).length;
@@ -468,6 +495,12 @@ function boot(ROOT, DATA, MODE) {
     $("#sort").addEventListener("change", e => { st.sort = e.target.value; renderList(); });
     let tq; $("#f-q").addEventListener("input", e => { clearTimeout(tq); tq = setTimeout(() => { st.q = e.target.value.trim(); refresh(); }, 220); });
     $("#more").addEventListener("click", () => { st.shown += 20; renderList(false); });
+    $("#prem-tabs").addEventListener("click", e => { const b = e.target.closest("[data-pco]"); if (!b) return; pst.co = b.dataset.pco; pst.k = ""; renderPremium(); });
+    $("#prem-k").addEventListener("click", e => { const b = e.target.closest("[data-pk]"); if (!b) return; pst.k = pst.k === b.dataset.pk ? "" : b.dataset.pk; renderPremium(); });
+    $("#prem-more").addEventListener("click", () => { pst.shown += 10; renderPremium(false); });
+    const goPrem = () => $("#premium").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("#x-prem").addEventListener("click", goPrem);
+    const premHash = /^#(premium|suisse|luxembourg|suisse-luxembourg)$/i.test(location.hash || "");
     $("#reset").addEventListener("click", () => { Object.assign(st, { k: "", zone: "", ct: "", jr: false, sal: false, nw: false, rm: false, nv: false, cert: "", q: "" }); refresh(); });
     $("#tab-all").addEventListener("click", () => { st.tab = "all"; renderList(); });
     const showSel = () => { st.tab = "sel"; renderList(); goList(); };
@@ -522,6 +555,8 @@ function boot(ROOT, DATA, MODE) {
       fit();
     }
     window.addEventListener("hashchange", () => { const m = /^#(tous|support|reseau|cyber|cloud)-(fr|d[0-9ab]{2,3}|r[a-z]{3})$/i.exec(location.hash || ""); if (!m) return; const k = m[1] === "tous" ? "" : m[1].toLowerCase(), z = m[2].toUpperCase(), zone = z === "FR" ? "" : z[0] === "D" ? "D:" + z.slice(1) : "R:" + z.slice(1); if (k !== st.k || zone !== st.zone) { st.k = k; st.zone = zone; refresh(); } });
+    renderPremium();
     refresh();
+    if (premHash && IO.length) setTimeout(goPrem, 400);
   })();
 }

@@ -22,6 +22,7 @@
         <div class="express-foot">
           <label class="check" for="x-jr"><input type="checkbox" id="x-jr">Je débute dans le métier</label>
           <span class="grow"></span>
+          <button class="btn sm prem-teaser" id="x-prem" type="button" hidden>Nouveau : Suisse et Luxembourg</button>
           <button class="btn primary" id="x-go" type="button">Voir mes opportunités<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         </div>
       </div>
@@ -111,6 +112,37 @@
   <button class="btn" id="more" type="button">Afficher plus</button>
 </div></section>
 
+<section class="sec premium" id="premium" hidden><div class="wrap">
+  <div class="prem-head">
+    <div>
+      <p class="eyebrow">Section premium · Suisse romande et Luxembourg</p>
+      <h2>Les salaires d'à côté, en français.</h2>
+      <p class="prem-lead">Deux marchés où l'informatique paie parmi les mieux d'Europe, et où l'on travaille en français : la Suisse romande, et le Luxembourg, où le français est l'une des langues de travail. Pour beaucoup de Français, c'est à une heure de la frontière. Chaque semaine, nous y relevons les offres IT avec les mêmes filtres et le même indice que pour la France.</p>
+    </div>
+    <div class="prem-figs">
+      <div class="pfig"><span class="num">9 700 CHF</span><span>salaire médian brut par mois dans les activités informatiques du canton de Vaud, plein temps</span><em>Statistique Vaud, 2024</em></div>
+      <div class="pfig"><span class="num">7 024 CHF</span><span>salaire médian brut par mois en Suisse, tous secteurs confondus, plein temps</span><em>OFS, 2024</em></div>
+      <div class="pfig"><span class="num">58 126 €</span><span>salaire médian brut par an au Luxembourg, tous secteurs confondus</span><em>STATEC, données 2022</em></div>
+    </div>
+  </div>
+  <div class="prem-bar">
+    <div class="tabs" role="tablist" id="prem-tabs"></div>
+    <div class="chips" id="prem-k"></div>
+  </div>
+  <p class="count" id="prem-count"></p>
+  <div class="cards" id="prem-cards"></div>
+  <button class="btn on-dark" id="prem-more" type="button">Afficher plus</button>
+  <div class="prem-tips">
+    <div class="ptip"><h3>Comparez le net, pas le brut</h3><p>Les salaires sont plus élevés, le coût de la vie aussi : logement, et en Suisse l'assurance maladie, obligatoire et payée par le salarié. Faites le calcul en net, charges de la vie comprises, avant de vous décider.</p></div>
+    <div class="ptip"><h3>Le statut de frontalier</h3><p>Vous pouvez travailler en Suisse ou au Luxembourg en continuant d'habiter en France. En Suisse, c'est le permis G, demandé par l'employeur. Impôts, sécurité sociale et jours de télétravail suivent des règles propres à chaque pays : renseignez-vous avant de signer.</p></div>
+    <div class="ptip"><h3>Les langues font le tri</h3><p>En Suisse romande, le français suffit souvent. Au Luxembourg, l'anglais est très présent et l'allemand ou le luxembourgeois sont parfois demandés. Chaque carte indique les langues relevées dans l'annonce.</p></div>
+  </div>
+  <div class="prem-cta">
+    <p><b>Vos certifications passent la frontière.</b> CCNA, CompTIA, Microsoft : ce sont des certifications internationales, lues de la même façon à Genève, à Luxembourg et à Lyon.</p>
+    <a class="btn accent" data-link="call" href="#" target="_blank" rel="noopener">Faire le point sur mon projet</a>
+  </div>
+</div></section>
+
 <section class="sec white" id="provoquer"><div class="wrap">
   <div class="sec-head"><h2>La chance, ça se provoque</h2><p>Une opportunité ne vous attend pas. Trois réflexes font la différence, et chacun a son prompt prêt à coller dans votre IA (ChatGPT, Claude, Gemini).</p></div>
   <div class="steps">
@@ -147,7 +179,7 @@
     <div><h3>Les limites</h3><p>Une annonce peut avoir été pourvue depuis sa parution : le bouton « Voir l'annonce » renvoie toujours à la source. « Débutant accepté » et « Télétravail possible » sont relevés dans le texte et peuvent comporter des erreurs.</p></div>
     <div><h3>Votre sélection reste chez vous</h3><p>Vos favoris et vos statuts de candidature sont enregistrés dans votre navigateur uniquement. Nous ne recevons rien.</p></div>
   </div>
-  <p class="legal">Tous les postes sont ouverts à toutes et à tous : la mention H/F a été retirée des intitulés pour alléger la lecture. Sources des annonces : Indeed et HelloWork. Radar édité par Formip.</p>
+  <p class="legal">Tous les postes sont ouverts à toutes et à tous : la mention H/F a été retirée des intitulés pour alléger la lecture. Sources des annonces : Indeed et HelloWork pour la France, jobs.ch (qui reprend jobup.ch) et Indeed Luxembourg pour la section premium. Radar édité par Formip.</p>
 </div></footer>
 
 <dialog id="dlg" aria-labelledby="dlg-t"><div id="dlg-in"></div></dialog>

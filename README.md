@@ -21,8 +21,11 @@ Le radar s'affiche directement dans la page (pas de cadre), en pleine largeur, i
 
 L'action « Mise à jour hebdomadaire » (onglet Actions) :
 1. `scripts/collect.py` lance les robots Apify (Indeed, HelloWork) sur 13 intitulés de métiers, annonces des 7 derniers jours.
-   Budget plafonné par passage (`RADAR_BUDGET_USD`, 2 $ par défaut ; un passage coûte environ 1,15 $), pour garder
+   Budget plafonné par passage (`RADAR_BUDGET_USD`, 3 $ par défaut ; un passage coûte environ 1,6 $), pour garder
    le reste du crédit Apify pour d'autres recherches.
+   Section premium : jobs.ch (Suisse romande, en français, cantons GE VD VS NE FR JU) et Indeed Luxembourg,
+   au plus 30 % du budget (`RADAR_INTL_USD`, 0,7 $ par défaut, 0 pour la couper). Ces annonces sont écrites à part
+   (clé `intl` de offers.json) et n'entrent ni dans les chiffres, ni dans la carte de la France.
 2. `scripts/process.py` écarte le hors-sujet, les annonces d'écoles, les doublons et l'étranger ; classe par métier ;
    relève contrat, salaire, expérience, télétravail, certifications, compétences ; conserve les annonces de la semaine
    précédente encore valables ; tient l'historique `data/history.json`.
@@ -47,7 +50,8 @@ En cas d'échec, GitHub prévient par e-mail ; la page garde alors l'édition pr
 | Liens Formip (newsletter, appel découverte, Pass IT), adresse publique | objet `CONFIG` en tête de `scripts/app.js` |
 | Textes, sections, mise en forme | `scripts/radar.html`, `scripts/radar.css` |
 | Mots-clés de collecte | liste `KW` de `scripts/collect.py` |
-| Budget et volumes | variables `RADAR_BUDGET_USD`, `INDEED_LIMIT`, `HW_LIMIT` (Settings > Variables) |
+| Budget et volumes | variables `RADAR_BUDGET_USD`, `RADAR_INTL_USD`, `INDEED_LIMIT`, `HW_LIMIT` (Settings > Variables) |
+| Chiffres officiels de la section premium (OFS, Statistique Vaud, STATEC) | `scripts/radar.html`, bloc `prem-figs`, à mettre à jour à chaque nouvelle enquête |
 | Règles de tri, métiers, certifications reconnues | `scripts/process.py` |
 | Conseils de l'e-mail | liste `TIPS` de `scripts/email.py` |
 
@@ -56,4 +60,4 @@ Après une modification des sources, relancer l'action (ou `python3 scripts/buil
 ## Coût
 
 Apify : Indeed environ 0,10 $ pour 1 000 annonces, HelloWork environ 1,13 $ pour 1 000 annonces (tarifs relevés en décembre 2026),
-soit environ 1,15 $ par semaine. GitHub Pages et Actions : gratuits pour un dépôt public.
+jobs.ch environ 4,50 $ pour 1 000 annonces détaillées : soit environ 1,6 $ par semaine, section premium comprise (environ 7 $ par mois). GitHub Pages et Actions : gratuits pour un dépôt public.

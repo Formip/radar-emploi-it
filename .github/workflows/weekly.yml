@@ -21,7 +21,7 @@ jobs:
       - name: Collecte (Apify)
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
-          RADAR_BUDGET_USD: ${{ vars.RADAR_BUDGET_USD || '2' }}
+          RADAR_BUDGET_USD: ${{ vars.RADAR_BUDGET_USD || '3' }}
           INDEED_LIMIT: ${{ vars.INDEED_LIMIT || '500' }}
           HW_LIMIT: ${{ vars.HW_LIMIT || '200' }}
         run: python3 scripts/collect.py /tmp/raw.json /tmp/hw.json "${{ github.event.inputs.mode || 'weekly' }}"

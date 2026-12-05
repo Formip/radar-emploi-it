@@ -119,6 +119,17 @@ rows = "".join(
     f'<tr><td style="padding:8px 10px;border-bottom:1px solid #E2E5E8">{CATS[k]}</td>'
     f'<td style="padding:8px 10px;border-bottom:1px solid #E2E5E8;text-align:right"><b>{fr(sum(1 for o in O if o["k"] == k))}</b></td>'
     f'<td style="padding:8px 10px;border-bottom:1px solid #E2E5E8;text-align:right">{ke(Q[k][1])}</td></tr>' for k in CATS)
+# section premium : Suisse romande et Luxembourg (trois offres les plus récentes, en français de préférence)
+I = [o for o in data.get("intl", []) if (day - dt.date.fromisoformat(o["p"])).days <= 30]
+n_ch, n_lu = sum(1 for o in I if o["co"] == "CH"), sum(1 for o in I if o["co"] == "LU")
+ip = sorted([o for o in I if not ({"Anglais", "Allemand"} & set(o["rq"]))], key=lambda o: o["p"], reverse=True)[:3] or sorted(I, key=lambda o: o["p"], reverse=True)[:3]
+PAYS = {"CH": "Suisse", "LU": "Luxembourg"}
+prem_url = RADAR + ("&" if "?" in RADAR else "?") + utm + "#suisse-luxembourg"
+prem_html = (f'<h2 style="font-size:20px;margin:26px 0 8px">Premium : Suisse romande et Luxembourg</h2>'
+             f'<p>{fr(n_ch)} opportunités IT en Suisse romande et {fr(n_lu)} au Luxembourg cette semaine, là où l\'informatique paie parmi les mieux d\'Europe. Trois à regarder :</p><ul>'
+             + "".join(f'<li><a href="{esc(o["u"])}" style="color:#0C7699">{esc(o["t"])}</a> · {esc(o["c"])}, {esc(o["v"] or PAYS[o["co"]])} ({PAYS[o["co"]]})</li>' for o in ip)
+             + f'</ul><p><a href="{esc(prem_url)}" style="color:#0C7699;font-weight:700">Voir toute la section premium</a></p>') if I else ""
+
 pick_html = "".join(
     f'<p style="margin:0 0 14px"><b>{esc(o["t"])}</b><br>{esc(o["c"])}, {esc(o["v"])} · {esc(o["ct"])} · {ke(o["lo"])}'
     f'{" à " + ke(o["hi"]) if o["hi"] != o["lo"] else ""} brut par an<br>'
@@ -140,7 +151,7 @@ body = f"""<p>Bonjour,</p>
 <p style="color:#5C6B7A;font-size:13px">Les meilleurs indices d'opportunité de la semaine : annonces récentes, salaire affiché, contrat stable.</p>
 {pick_html}
 <p style="margin:24px 0"><a href="{esc(radar)}" style="background:#0F87B0;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px;display:inline-block">Ouvrir le radar et choisir ma région</a></p>
-<h2 style="font-size:20px;margin:26px 0 8px">Le conseil de la semaine : {esc(tip_t.lower())}</h2>
+{prem_html}<h2 style="font-size:20px;margin:26px 0 8px">Le conseil de la semaine : {esc(tip_t.lower())}</h2>
 <p>{esc(tip_b)}</p>
 <p>À lundi prochain,<br>Damien, Formip</p>
 <p style="color:#5C6B7A;font-size:14px">P.-S. Une certification revient dans les annonces qui vous intéressent ? <a href="{CALL}?{utm}" style="color:#0C7699">Faites le point sur votre projet avec un conseiller</a>.</p>"""
@@ -154,7 +165,10 @@ text = (f"Bonjour,\n\nLa chance, ça se provoque. Voici ce que le Radar des oppo
            + (" Par métier : " + " · ".join(top_by_cat) + "." if top_by_cat else "") + "\n\n" if certs else "")
         + "CINQ PÉPITES À SAISIR\n"
         + "".join(f"- {o['t']} · {o['c']}, {o['v']} · {o['ct']} · {ke(o['lo'])}{' à ' + ke(o['hi']) if o['hi'] != o['lo'] else ''} · {o['u']}\n" for o in picks)
-        + f"\nOuvrir le radar : {radar}\n\nLE CONSEIL DE LA SEMAINE : {tip_t.upper()}\n{tip_b}\n\nÀ lundi prochain,\nDamien, Formip\n")
+        + f"\nOuvrir le radar : {radar}\n\n"
+        + (f"PREMIUM : SUISSE ROMANDE ET LUXEMBOURG\n{fr(n_ch)} opportunités IT en Suisse romande et {fr(n_lu)} au Luxembourg cette semaine.\n"
+           + "".join(f"- {o['t']} · {o['c']}, {o['v'] or PAYS[o['co']]} ({PAYS[o['co']]}) · {o['u']}\n" for o in ip) + f"Toute la section : {prem_url}\n\n" if I else "")
+        + f"LE CONSEIL DE LA SEMAINE : {tip_t.upper()}\n{tip_b}\n\nÀ lundi prochain,\nDamien, Formip\n")
 
 page = f"""<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex"><title>E-mail du radar, semaine du {date_fr}</title>
