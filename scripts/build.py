@@ -47,6 +47,14 @@ open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(
 dst = os.path.join(out, "offers.json")
 if os.path.abspath(offers_path) != os.path.abspath(dst):
     shutil.copyfile(offers_path, dst)
+# résumé léger (moins de 1 Ko) pour afficher les chiffres du radar ailleurs sur le site sans charger offers.json
+age = lambda o: (day - dt.date.fromisoformat(o["p"])).days
+intl = data.get("intl", [])
+summary = dict(date=data["generated"], total=len(data["offers"]), new7=sum(1 for o in data["offers"] if age(o) <= 7),
+               sal=sum(1 for o in data["offers"] if o.get("lo")), junior=sum(1 for o in data["offers"] if o.get("j")),
+               cats={k: cats.get(k, 0) for k in names}, ch=sum(1 for o in intl if o.get("co") == "CH"),
+               lu=sum(1 for o in intl if o.get("co") == "LU"))
+json.dump(summary, open(os.path.join(out, "summary.json"), "w", encoding="utf-8"), ensure_ascii=False)
 print(f"radar.js {len(js.encode()) // 1024} Ko | offers.json {os.path.getsize(dst) // 1024} Ko | {desc}")
 
 if inline:
